@@ -1,5 +1,5 @@
 mod batch;
 mod fetch;
 
-pub use batch::{Batch, ExecutedBatch, FetchKey, PlannedQuery, QueryBuilder};
-pub use fetch::{Fetch, FetchCx};
+pub use batch::{FetchBackend, FetchBatch, FetchKey};
+pub use fetch::{AsyncFetchExecutor, Fetch, FetchCx, FetchExecutor};
