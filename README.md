@@ -1,18 +1,31 @@
-# Fetch
+# Ruxl
 
-Fetch is a scheduler similar to Haxl.
+Ruxl is a scheduler similar to [Haxl](https://github.com/meta/Haxl).
+The scheduler runtime will automatically batches and deduplicates requests and caches results by keys for a single run.
 
 ## API reference
 
 ```rust
-impl<E, A> Fetch<E, A> {
-    pub fn map<B>(self, f: impl FnOnce(A) -> B) -> Fetch<E, B>;
-    pub fn and_then<B>(self, f: impl FnOnce(A) -> Fetch<E, B>) -> Fetch<E, B>;
-    pub fn zip<B>(self, other: Fetch<E, B>) -> Fetch<E, (A, B)>;
-}
+pub async fn run<E: Env, A>(
+    env: &E,
+    computation: impl for<'a> AsyncFnOnce(&'a Cx<E>) -> A,
+) -> A;
 
-pub fn traverse<E, T, B>(
+pub fn traverse<T, U, E, F>(
     items: impl IntoIterator<Item = T>,
-    f: impl Fn(T) -> Fetch<E, B>,
-) -> Fetch<E, Vec<B>>;
+    f: impl FnMut(T) -> F,
+) -> impl Future<Output = Result<Vec<U>, E>>
+where
+    F: Future<Output = Result<U, E>>;
+
+impl<E: Env> Cx<E> {
+    pub fn fetch<R>(
+        &self,
+        req: R,
+    ) -> impl Future<Output = Result<R::Output, FetchError<E::Error>>> + Send + '_
+    where
+        E: DataSource<R>,
+        R: Request + 'static,
+        R::Output: Clone + Send + 'static;
+}
 ```
